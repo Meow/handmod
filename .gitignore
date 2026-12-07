@@ -1,0 +1,16 @@
+# Build output
+bin/
+obj/
+
+# Local game path (see HandMod.Local.props.example)
+HandMod.Local.props
+
+# Third-party reference assemblies, fetched per machine (see lib/Together/README.md)
+lib/Together/*.dll
+
+# Editors
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo

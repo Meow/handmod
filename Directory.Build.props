@@ -1,0 +1,7 @@
+<Project>
+  <Import Project="HandMod.Local.props" Condition="Exists('$(MSBuildThisFileDirectory)HandMod.Local.props')" />
+  <PropertyGroup>
+    <!-- Reference assemblies only; any 2021.3+ version has the APIs used here. -->
+    <UnityModulesVersion>2022.3.62</UnityModulesVersion>
+  </PropertyGroup>
+</Project>

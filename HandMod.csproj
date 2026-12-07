@@ -1,0 +1,66 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>netstandard2.1</TargetFramework>
+    <AssemblyName>HandMod</AssemblyName>
+    <RootNamespace>HandMod</RootNamespace>
+    <Version>1.0.0</Version>
+    <LangVersion>latest</LangVersion>
+    <Nullable>disable</Nullable>
+    <!-- Lets Mono skip access checks, so members that are private in the real game assembly still bind. -->
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <DebugType>none</DebugType>
+    <NoWarn>$(NoWarn);NU1701</NoWarn>
+    <RestoreAdditionalProjectSources>https://nuget.bepinex.dev/v3/index.json</RestoreAdditionalProjectSources>
+  </PropertyGroup>
+
+  <!--
+    Game location. Set GameDir in HandMod.Local.props (see README) or pass -p:GameDir=...
+    Without it the build falls back to stubs/Assembly-CSharp, which carries only the signatures used.
+  -->
+  <PropertyGroup>
+    <GameManagedDir Condition="'$(GameManagedDir)' == '' and '$(GameDir)' != ''">$(GameDir)/CasualtiesUnknown_Data/Managed</GameManagedDir>
+    <UseGameStubs>false</UseGameStubs>
+    <UseGameStubs Condition="'$(GameManagedDir)' == '' or !Exists('$(GameManagedDir)/Assembly-CSharp.dll')">true</UseGameStubs>
+    <TogetherDir Condition="'$(TogetherDir)' == '' and '$(GameDir)' != '' and Exists('$(GameDir)/BepInEx/plugins/Together/CasualtiesMP.dll')">$(GameDir)/BepInEx/plugins/Together</TogetherDir>
+    <TogetherDir Condition="'$(TogetherDir)' == ''">$(MSBuildThisFileDirectory)lib/Together</TogetherDir>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="src/**/*.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="BepInEx.Core" Version="5.4.21" IncludeAssets="compile" PrivateAssets="all" />
+    <PackageReference Include="BepInEx.AssemblyPublicizer.MSBuild" Version="0.4.3" PrivateAssets="all" />
+    <PackageReference Include="UnityEngine.Modules" Version="$(UnityModulesVersion)" IncludeAssets="compile" PrivateAssets="all" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(UseGameStubs)' == 'true'">
+    <ProjectReference Include="stubs/Assembly-CSharp/Assembly-CSharp.csproj" Private="false" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(UseGameStubs)' != 'true'">
+    <Reference Include="Assembly-CSharp" Publicize="true">
+      <HintPath>$(GameManagedDir)/Assembly-CSharp.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+
+  <!-- Casualties: Together is optional at runtime; these are compile-time references only. -->
+  <ItemGroup>
+    <Reference Include="CasualtiesMP">
+      <HintPath>$(TogetherDir)/CasualtiesMP.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="LiteNetLib">
+      <HintPath>$(TogetherDir)/LiteNetLib.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+
+  <Target Name="ReportGameReference" BeforeTargets="CoreCompile">
+    <Message Importance="high" Condition="'$(UseGameStubs)' == 'true'" Text="HandMod: building against stubs/Assembly-CSharp (no game install found)." />
+    <Message Importance="high" Condition="'$(UseGameStubs)' != 'true'" Text="HandMod: building against $(GameManagedDir)/Assembly-CSharp.dll" />
+  </Target>
+</Project>

@@ -1,0 +1,6 @@
+<Project>
+  <!-- Copy to HandMod.Local.props to build against your own game install instead of the stubs. -->
+  <PropertyGroup>
+    <GameDir>C:\Program Files (x86)\Steam\steamapps\common\Casualties Unknown</GameDir>
+  </PropertyGroup>
+</Project>
