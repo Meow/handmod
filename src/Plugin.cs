@@ -53,14 +53,23 @@ namespace HandMod
             Guard("minigame hand mirror", () => MinigameMirror.Install(harmony));
             Guard("arm draw order hooks", ArmSwapper.Install);
 
-            bool together = Chainloader.PluginInfos.ContainsKey(TogetherGuid)
-                && Guard("Casualties: Together sync", () => InstallTogether(harmony));
+            bool together = false;
+            if (Chainloader.PluginInfos.ContainsKey(TogetherGuid))
+            {
+#if TOGETHER
+                together = Guard("Casualties: Together sync", () => InstallTogether(harmony));
+#else
+                Log.LogWarning("Casualties: Together is installed, but this build of HandMod was made without multiplayer sync. " +
+                    "Only your own character follows your DominantHand setting.");
+#endif
+            }
 
             StartCoroutine(EndOfFrameLoop());
 
             Log.LogInfo($"{Name} {Version} loaded. Dominant hand: {Hand.Value}. Multiplayer sync: {(together ? "on" : "off")}.");
         }
 
+#if TOGETHER
         // The one method that names TogetherBridge. It must not be inlined into a caller that
         // also runs without Together.
         [MethodImpl(MethodImplOptions.NoInlining)]
@@ -70,6 +79,7 @@ namespace HandMod
             Handedness.PlayerResolver = TogetherBridge.TryResolve;
             _togetherTick = TogetherBridge.Tick;
         }
+#endif
 
         private void Update()
         {
@@ -129,7 +139,13 @@ namespace HandMod
     internal static class Handedness
     {
         /// <summary>Multiplayer lookup, when there is one. False for a body that is no player's.</summary>
+#if !TOGETHER
+#pragma warning disable CS0649 // Assigned only by the multiplayer bridge, which this build leaves out.
+#endif
         internal static PlayerHandResolver PlayerResolver;
+#if !TOGETHER
+#pragma warning restore CS0649
+#endif
 
         internal static bool LocalLeft => Plugin.Hand.Value == DominantHand.Left;
 

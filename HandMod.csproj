@@ -25,10 +25,15 @@
     <UseGameStubs Condition="'$(GameManagedDir)' == '' or !Exists('$(GameManagedDir)/Assembly-CSharp.dll')">true</UseGameStubs>
     <TogetherDir Condition="'$(TogetherDir)' == '' and '$(GameDir)' != '' and Exists('$(GameDir)/BepInEx/plugins/Together/CasualtiesMP.dll')">$(GameDir)/BepInEx/plugins/Together</TogetherDir>
     <TogetherDir Condition="'$(TogetherDir)' == ''">$(MSBuildThisFileDirectory)lib/Together</TogetherDir>
+    <!-- Without Together's assemblies the multiplayer bridge is left out and the mod is single-player only. -->
+    <WithTogether>false</WithTogether>
+    <WithTogether Condition="Exists('$(TogetherDir)/CasualtiesMP.dll') and Exists('$(TogetherDir)/LiteNetLib.dll')">true</WithTogether>
+    <DefineConstants Condition="'$(WithTogether)' == 'true'">$(DefineConstants);TOGETHER</DefineConstants>
   </PropertyGroup>
 
   <ItemGroup>
-    <Compile Include="src/**/*.cs" />
+    <Compile Include="src/**/*.cs" Exclude="src/TogetherBridge.cs" />
+    <Compile Include="src/TogetherBridge.cs" Condition="'$(WithTogether)' == 'true'" />
   </ItemGroup>
 
   <ItemGroup>
@@ -47,8 +52,8 @@
     </Reference>
   </ItemGroup>
 
-  <!-- Casualties: Together is optional at runtime; these are compile-time references only. -->
-  <ItemGroup>
+  <!-- Compile-time references only. Together is optional at runtime too. -->
+  <ItemGroup Condition="'$(WithTogether)' == 'true'">
     <Reference Include="CasualtiesMP">
       <HintPath>$(TogetherDir)/CasualtiesMP.dll</HintPath>
       <Private>false</Private>
@@ -62,5 +67,7 @@
   <Target Name="ReportGameReference" BeforeTargets="CoreCompile">
     <Message Importance="high" Condition="'$(UseGameStubs)' == 'true'" Text="HandMod: building against stubs/Assembly-CSharp (no game install found)." />
     <Message Importance="high" Condition="'$(UseGameStubs)' != 'true'" Text="HandMod: building against $(GameManagedDir)/Assembly-CSharp.dll" />
+    <Message Importance="high" Condition="'$(WithTogether)' == 'true'" Text="HandMod: multiplayer sync included (Casualties: Together from $(TogetherDir))." />
+    <Message Importance="high" Condition="'$(WithTogether)' != 'true'" Text="HandMod: single-player build, no multiplayer sync (CasualtiesMP.dll and LiteNetLib.dll not in $(TogetherDir))." />
   </Target>
 </Project>

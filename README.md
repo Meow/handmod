@@ -65,6 +65,7 @@ Without a game install the build compiles against `stubs/Assembly-CSharp`, which
 signatures used. To build against the real game, copy `HandMod.Local.props.example` to
 `HandMod.Local.props` and set `GameDir`.
 
-The multiplayer bridge also needs `CasualtiesMP.dll` and `LiteNetLib.dll` to compile against. They
-are not in this repository: see `lib/Together/README.md`, or set `GameDir` to an install that has
-Casualties: Together.
+Multiplayer sync is compiled in only when `CasualtiesMP.dll` and `LiteNetLib.dll` are available:
+put them in `lib/Together` (see the README there) or set `GameDir` to an install that has
+Casualties: Together. Without them the build still succeeds and gives a single-player mod; the
+build output says which one you got.
